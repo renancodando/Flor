@@ -1,4 +1,4 @@
-const WHATSAPP = '5528992745086';
+const WHATSAPP = '5514997764117';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const raiz = document.documentElement;
@@ -514,8 +514,8 @@ function iniciarCarrinho() {
   const finalizar = $('[data-finalizar]');
   const botaoCarrinho = $('[data-abrir-carrinho]');
   let itens = new Map();
-  try { itens = new Map(JSON.parse(localStorage.getItem('reflorar-carrinho') || '[]')); } catch {}
-  const salvar = () => { try { localStorage.setItem('reflorar-carrinho', JSON.stringify([...itens])); } catch {} };
+  try { itens = new Map(JSON.parse(localStorage.getItem('floricultura-do-bairro-carrinho') || '[]')); } catch {}
+  const salvar = () => { try { localStorage.setItem('floricultura-do-bairro-carrinho', JSON.stringify([...itens])); } catch {} };
   const render = () => {
     let soma = 0, qtd = 0;
     lista.innerHTML = [...itens].map(([id, q]) => {
@@ -530,7 +530,7 @@ function iniciarCarrinho() {
     vazio.hidden = qtd > 0;
     finalizar.setAttribute('aria-disabled', String(!qtd));
     const linhas = [...itens].map(([id, q]) => { const p = PRODUTOS.find(x => x.id === id); return p ? `• ${q}x ${p.nome} — ${real(p.preco * q)}` : ''; }).filter(Boolean);
-    finalizar.href = zapLink(`Olá, Reflorar! Quero fazer este pedido:\n\n${linhas.join('\n')}\n\nTotal: ${real(soma)}`);
+    finalizar.href = zapLink(`Olá, Floricultura do Bairro! Quero fazer este pedido:\n\n${linhas.join('\n')}\n\nTotal: ${real(soma)}`);
   };
   const voar = (origem, tom, pronto) => {
     const img = $('img', origem);
@@ -687,7 +687,7 @@ function iniciarContato() {
       invalidos[0].focus();
       return;
     }
-    const msg = `Olá, Reflorar! Sou ${form.nome.value.trim()}.\nOcasião: ${form.ocasiao.value}\n${form.mensagem.value.trim() ? `\n${form.mensagem.value.trim()}\n` : ''}\nMeu WhatsApp: ${tel.value}`;
+    const msg = `Olá, Floricultura do Bairro! Sou ${form.nome.value.trim()}.\nOcasião: ${form.ocasiao.value}\n${form.mensagem.value.trim() ? `\n${form.mensagem.value.trim()}\n` : ''}\nMeu WhatsApp: ${tel.value}`;
     open(zapLink(msg), '_blank', 'noopener');
     avisar('Abrindo o WhatsApp…');
   });
@@ -744,7 +744,7 @@ iniciarContadores();
 iniciarDepoimentos();
 iniciarContato();
 iniciarExperiencia(heroiApi, petalas);
-$$('[data-whats]').forEach(a => { a.href = zapLink('Olá, Reflorar! Gostaria de fazer um pedido.'); });
+$$('[data-whats]').forEach(a => { a.href = zapLink('Olá, Floricultura do Bairro! Gostaria de fazer um pedido.'); });
 $('[data-ano]').textContent = new Date().getFullYear();
 // RNCWEB
 addEventListener('scroll', pedir, { passive: true });
