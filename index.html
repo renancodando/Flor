@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/estilos.css">
 <script>document.documentElement.classList.add('js')</script>
 <script src="js/principal.js" defer></script>
-</head>
+<style>[data-pedido-form] label{display:grid;gap:4px;font-size:13px}[data-pedido-form] input,[data-pedido-form] select,[data-pedido-form] textarea{width:100%;padding:8px;border:1px solid #aaa;border-radius:6px;background:#fff;color:#222;font:inherit}[data-pedido-form] p{font-size:12px}</style></head>
 <body>
 <svg width="0" height="0" class="sprite" aria-hidden="true">
 <symbol id="logo" viewBox="0 0 64 58"><path d="M32 3c5.6 6 8.4 13 8.4 20.4 0 7.6-3 14-8.4 19.6-5.4-5.6-8.4-12-8.4-19.6C23.6 16 26.4 9 32 3z"/><path d="M30 41.6C22.5 39.8 16.8 35 13.6 28c-1.4-3.2-2-6.8-2-10.5 7.4 1 13.2 4.6 16.6 10.3"/><path d="M34 41.6c7.5-1.8 13.2-6.6 16.4-13.6 1.4-3.2 2-6.8 2-10.5-7.4 1-13.2 4.6-16.6 10.3"/><path d="M30.6 46.4C20.4 47.6 10 43 3.4 33.6c5.2-1 10.4-.4 15 1.8"/><path d="M33.4 46.4c10.2 1.2 20.6-3.4 27.2-12.8-5.2-1-10.4-.4-15 1.8"/><path d="m32 19.5 2.4 3.6-2.4 3.6-2.4-3.6z"/><path d="M32 46.5V55"/></symbol>
@@ -246,7 +246,7 @@
       <div class="campo"><input id="f-nome" name="nome" placeholder=" " autocomplete="name" required><label for="f-nome">Seu nome</label></div>
       <div class="campo"><input id="f-tel" name="telefone" placeholder=" " inputmode="tel" autocomplete="tel" required><label for="f-tel">WhatsApp</label></div>
       <div class="campo campo--select"><select id="f-ocasiao" name="ocasiao"><option>Aniversário</option><option selected>Romance</option><option>Agradecimento</option><option>Conquista</option><option>Datas especiais</option><option>Outra ocasião</option></select><label for="f-ocasiao">Ocasião</label></div>
-      <div class="campo"><textarea id="f-msg" name="mensagem" rows="4" placeholder=" "></textarea><label for="f-msg">Conte um pouco da história</label></div>
+      <div class="campo"><input id="f-local" name="localizacao" placeholder=" "><label for="f-local">Cidade, bairro ou endereço de entrega</label></div><div class="campo"><textarea id="f-msg" name="mensagem" rows="4" placeholder=" "></textarea><label for="f-msg">Conte um pouco da história</label></div>
       <button class="botao botao--escuro magnetico" type="submit"><svg class="ic"><use href="#i-whats"/></svg><span>Enviar pelo WhatsApp</span><svg class="ic seta"><use href="#i-seta"/></svg></button>
     </form>
   </div>
@@ -271,6 +271,24 @@
   <p class="gaveta__vazio" data-vazio>Seu carrinho está vazio.<br>Que tal começar por uma coleção?</p>
   <div class="gaveta__rodape">
     <p class="gaveta__total"><span>Total</span><strong data-total>R$ 0,00</strong></p>
+    <form data-pedido-form style="display:grid;gap:8px;max-height:38dvh;overflow:auto;padding:8px 2px;color:inherit">
+<label>Seu nome<input name="comprador" required autocomplete="name"></label>
+<label>Seu WhatsApp<input name="telefone" required type="tel" autocomplete="tel"></label>
+<label>Modalidade<select name="modalidade"><option>Entrega</option><option>Retirada na loja</option></select></label>
+<label>Nome de quem recebe<input name="recebedor" required></label>
+<label>Telefone de quem recebe<input name="contatoRecebedor" type="tel"></label>
+<label>CEP<input name="cep" autocomplete="postal-code" inputmode="numeric"></label>
+<label>Cidade / UF<input name="cidade" value="Botucatu/SP"></label>
+<label>Bairro<input name="bairro"></label>
+<label>Rua, número e complemento<input name="endereco" autocomplete="street-address"></label>
+<label>Referência / localização (link do Maps opcional)<input name="localizacao"></label>
+<label>Data desejada<input name="data" type="date"></label>
+<label>Período<select name="periodo"><option>A combinar</option><option>Manhã</option><option>Tarde</option></select></label>
+<label>Pagamento<select name="pagamento"><option>Pix</option><option>Cartão (a confirmar)</option><option>Dinheiro (a confirmar)</option></select></label>
+<label>Mensagem do cartão<textarea name="cartao" rows="2"></textarea></label>
+<label>Observações<textarea name="observacao" rows="2"></textarea></label>
+<p>Valores ilustrativos. Frete, estoque e pagamento a confirmar com a loja.</p>
+</form>
     <a class="botao botao--creme" data-finalizar href="#" target="_blank" rel="noopener"><svg class="ic"><use href="#i-whats"/></svg><span>Finalizar pelo WhatsApp</span></a>
   </div>
 </dialog>

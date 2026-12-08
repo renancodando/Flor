@@ -8,7 +8,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const real = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const normalizar = s => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-const zapLink = texto => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+const zapLink = texto => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto+'\n\nFloricultura do Bairro — Rua Major Matheus, 766, Vila dos Lavradores, Botucatu/SP.\nWhatsApp: (14) 99776-4117\nMapa da loja: https://www.google.com/maps/search/?api=1&query=Rua+Major+Matheus+766+Botucatu+SP')}`;
 
 const TONS = { rosa: '#e88aa0', rubi: '#e0566a', perola: '#f2e6dc', ouro: '#e8be7a', ametista: '#b58ae8', pessego: '#f2a383' };
 const TAMANHOS_LIRIO = '(min-width: 1240px) 73vh, 96vw';
@@ -530,7 +530,10 @@ function iniciarCarrinho() {
     vazio.hidden = qtd > 0;
     finalizar.setAttribute('aria-disabled', String(!qtd));
     const linhas = [...itens].map(([id, q]) => { const p = PRODUTOS.find(x => x.id === id); return p ? `• ${q}x ${p.nome} — ${real(p.preco * q)}` : ''; }).filter(Boolean);
-    finalizar.href = zapLink(`Olá, Floricultura do Bairro! Quero fazer este pedido:\n\n${linhas.join('\n')}\n\nTotal: ${real(soma)}`);
+    const formPedido = $('[data-pedido-form]');
+    formPedido.hidden = !qtd;
+    finalizar.href = '#';
+    finalizar.onclick = e => { e.preventDefault(); if (!qtd || !formPedido.reportValidity()) return; const d = Object.fromEntries(new FormData(formPedido)); if(d.modalidade === 'Entrega' && (!d.endereco.trim() || !d.cidade.trim() || !d.bairro.trim() || !d.cep.trim())) { avisar('Informe CEP, cidade, bairro e endereço para entrega.'); return; } const v=k=>String(d[k]||'').trim()||'Não informado'; const msg=['Olá, Floricultura do Bairro! Gostaria de confirmar este pedido.', '*Pedido #'+Date.now().toString(36).toUpperCase()+'*', '', ...linhas, 'Subtotal: '+real(soma), 'Frete: a confirmar', 'Total final: a confirmar', 'Pagamento: '+v('pagamento'), '', '*Comprador*', 'Nome: '+v('comprador'), 'WhatsApp: '+v('telefone'), '*Entrega*', 'Modalidade: '+v('modalidade'), 'Recebedor: '+v('recebedor'), 'Telefone: '+v('contatoRecebedor'), 'Data: '+v('data'), 'Período: '+v('periodo'), 'CEP: '+v('cep'), 'Cidade/UF: '+v('cidade'), 'Bairro: '+v('bairro'), 'Endereço: '+v('endereco'), 'Referência/localização: '+v('localizacao'), 'Mensagem do cartão: '+v('cartao'), 'Observações: '+v('observacao'), '', 'Confirme preços, estoque e entrega antes de pagar.'].join('\n'); open(zapLink(msg),'_blank','noopener'); };
   };
   const voar = (origem, tom, pronto) => {
     const img = $('img', origem);
@@ -687,7 +690,7 @@ function iniciarContato() {
       invalidos[0].focus();
       return;
     }
-    const msg = `Olá, Floricultura do Bairro! Sou ${form.nome.value.trim()}.\nOcasião: ${form.ocasiao.value}\n${form.mensagem.value.trim() ? `\n${form.mensagem.value.trim()}\n` : ''}\nMeu WhatsApp: ${tel.value}`;
+    const msg = `Olá, Floricultura do Bairro! Sou ${form.nome.value.trim()}.\nOcasião: ${form.ocasiao.value}\n${form.mensagem.value.trim() ? `\n${form.mensagem.value.trim()}\n` : ''}\nMeu WhatsApp: ${tel.value}\nLocal de entrega: ${form.localizacao.value.trim() || 'A combinar'}`;
     open(zapLink(msg), '_blank', 'noopener');
     avisar('Abrindo o WhatsApp…');
   });
