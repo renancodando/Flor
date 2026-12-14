@@ -1,4 +1,4 @@
-const WHATSAPP = '5528992745086';
+const WHATSAPP = window.RNCAdmin?.config.whatsapp || '5528992745086';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const raiz = document.documentElement;
@@ -24,6 +24,7 @@ const PRODUTOS = [
   { id: 'romance', nome: 'Caixa Romance', desc: 'Rubis em caixa aveludada', preco: 319.9, tom: 'rubi', cat: 'especiais' }
 ];
 
+if(window.RNCAdmin)PRODUTOS.splice(0,PRODUTOS.length,...window.RNCAdmin.produtos.filter(p=>p.ativo).map(p=>({id:p.id,nome:p.nome,desc:p.descricao,preco:p.precos[0]/100,tom:p.imagem,cat:p.categoria,tag:p.tag,foto:p.foto}))); 
 const OCASIOES = [
   { nome: 'Aniversário', tom: 'pessego', desc: 'Cores vibrantes para celebrar mais um capítulo da história.' },
   { nome: 'Romance', tom: 'rosa', desc: 'Buquês que dizem o que o coração ainda não conseguiu falar.' },
@@ -37,6 +38,7 @@ const OCASIOES = [
 
 const imagem = (tom, alt = '') => `<picture><source type="image/avif" srcset="img/lirio-${tom}-800.avif"><img src="img/lirio-${tom}-800.webp" width="800" height="619" alt="${alt}" loading="lazy" decoding="async"></picture>`;
 
+const imagemProduto=p=>p.foto?'<img src="'+p.foto+'" width="800" height="619" alt="'+p.nome+'" loading="lazy" decoding="async">':imagem(p.tom,p.nome);
 const motor = { tarefas: [], rodando: false, y: scrollY, vh: innerHeight, vw: innerWidth };
 const pedir = () => {
   if (motor.rodando) return;
@@ -446,7 +448,7 @@ function iniciarProdutos(carrinho) {
   const grade = $('[data-produtos]');
   const abas = $$('[data-filtros] button');
   grade.innerHTML = PRODUTOS.map(p => `<article class="produto" data-tom="${p.tom}" data-id="${p.id}" data-revelar>
-    <div class="produto__img">${imagem(p.tom, p.nome)}${p.tag ? `<span class="produto__tag">${p.tag}</span>` : ''}</div>
+    <div class="produto__img">${imagemProduto(p)}${p.tag ? `<span class="produto__tag">${p.tag}</span>` : ''}</div>
     <div class="produto__corpo"><h3>${p.nome}</h3><p>${p.desc}</p><span class="produto__preco">${real(p.preco)}</span>
     <button class="produto__add" data-add="${p.id}" aria-label="Adicionar ${p.nome} ao carrinho"><svg class="ic"><use href="#i-mais"/></svg></button></div>
   </article>`).join('');
@@ -522,7 +524,7 @@ function iniciarCarrinho() {
       const p = PRODUTOS.find(x => x.id === id);
       if (!p) return '';
       soma += p.preco * q; qtd += q;
-      return `<li data-tom="${p.tom}"><span class="mini">${imagem(p.tom)}</span><span><strong>${p.nome}</strong><small>${real(p.preco)}</small></span>
+      return `<li data-tom="${p.tom}"><span class="mini">${imagemProduto(p)}</span><span><strong>${p.nome}</strong><small>${real(p.preco)}</small></span>
         <span class="qtd"><button data-menos="${id}" aria-label="Diminuir"><svg class="ic"><use href="#i-${q > 1 ? 'menos' : 'lixo'}"/></svg></button><output>${q}</output><button data-mais="${id}" aria-label="Aumentar"><svg class="ic"><use href="#i-mais"/></svg></button></span></li>`;
     }).join('');
     contador.textContent = qtd;
@@ -533,7 +535,7 @@ function iniciarCarrinho() {
     const formPedido = $('[data-pedido-form]');
     formPedido.hidden = !qtd;
     finalizar.href = '#';
-    finalizar.onclick = e => { e.preventDefault(); if (!qtd) return; const d=Object.fromEntries(new FormData(formPedido)); const v=k=>String(d[k]||'').trim(); const entrega=d.modalidade==='Entrega'; const texto=['Olá, RNCWEB! Quero solicitar um pedido demonstrativo.', ...linhas, 'Subtotal: '+real(soma)].join('\n'); import('./rnc-checkout.js').then(({abrirCheckout})=>abrirCheckout({texto,telefone:WHATSAPP,centavos:entrega?null:Math.round(soma*100),entrega,subtotalCentavos:Math.round(soma*100),escolherRecebimento:true,dados:{comprador:v('comprador'),telefone:v('telefone'),destinatario:v('recebedor'),telDest:v('contatoRecebedor'),data:v('data'),periodo:v('periodo'),cep:v('cep'),cidade:v('cidade'),bairro:v('bairro'),rua:v('endereco'),referencia:v('localizacao'),cartao:v('cartao'),obs:v('observacao')}})).catch(()=>avisar('Não foi possível abrir o checkout. Tente novamente.')); };
+    finalizar.onclick = e => { e.preventDefault(); if (!qtd) return; const d=Object.fromEntries(new FormData(formPedido)); const v=k=>String(d[k]||'').trim(); const entrega=d.modalidade==='Entrega'; const texto=['Olá, RNCWEB! Quero solicitar um pedido demonstrativo.', ...linhas, 'Subtotal: '+real(soma)].join('\n'); import('./rnc-checkout.js').then(({abrirCheckout})=>abrirCheckout({texto,telefone:WHATSAPP,centavos:entrega?(Number.isSafeInteger(window.RNCAdmin?.config.freteCentavos)?Math.round(soma*100)+window.RNCAdmin.config.freteCentavos:null):Math.round(soma*100),entrega,subtotalCentavos:Math.round(soma*100),freteCentavos:window.RNCAdmin?.config.freteCentavos,escolherRecebimento:true,dados:{comprador:v('comprador'),telefone:v('telefone'),destinatario:v('recebedor'),telDest:v('contatoRecebedor'),data:v('data'),periodo:v('periodo'),cep:v('cep'),cidade:v('cidade'),bairro:v('bairro'),rua:v('endereco'),referencia:v('localizacao'),cartao:v('cartao'),obs:v('observacao')}})).catch(()=>avisar('Não foi possível abrir o checkout. Tente novamente.')); };
   };
   const voar = (origem, tom, pronto) => {
     const img = $('img', origem);
